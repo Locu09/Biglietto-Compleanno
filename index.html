@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#fbeadf" />
+<title>Buon Compleanno Valeria ✦</title>
+<meta name="description" content="Un piccolo pensiero per Valeria." />
+
+<!-- Font: Playfair Display per i titoli, Plus Jakarta Sans per il testo.
+     Se il biglietto viene aperto senza rete, subentrano i font di sistema. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   VARIABILI E BASE
+============================================================ */
+:root{
+  --ink:#3b2a21;
+  --ink-soft:#5d473b;
+  --gold:#b8863f;
+  --gold-deep:#a9722f;
+  --rose:#e3a49b;
+  --cream:#fffaf3;
+  --serif:"Playfair Display","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+
+html{
+  -webkit-text-size-adjust:100%;
+  scroll-behavior:smooth;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  overflow-x:hidden;
+  overflow-x:clip;          /* nessuno scroll orizzontale, mai */
+}
+
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  font-family:var(--sans);
+  color:var(--ink);
+  background:#fbeadf;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:contain;
+  text-rendering:optimizeLegibility;
+}
+
+[hidden]{display:none !important;}
+button{font-family:inherit;}
+
+/* ============================================================
+   SFONDO: sfumatura calda, macchie di colore, grana sottile
+============================================================ */
+.backdrop{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 95% at 18% -10%, #fff6ea 0%, #fbe7d8 38%, #f7d6c4 66%, #f2c6b2 100%);
+}
+
+.blob{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(64px);
+  opacity:.5;
+  will-change:transform;
+}
+.blob--gold{
+  width:72vmax;height:72vmax;
+  top:-32vmax;right:-32vmax;
+  background:radial-gradient(circle,#f6d49a,#f0b98a 58%,transparent 72%);
+  animation:drift1 24s ease-in-out infinite alternate;
+}
+.blob--rose{
+  width:66vmax;height:66vmax;
+  bottom:-30vmax;left:-28vmax;
+  background:radial-gradient(circle,#f3b7ad,#e7a1a4 55%,transparent 72%);
+  animation:drift2 28s ease-in-out infinite alternate;
+}
+.blob--cream{
+  width:52vmax;height:52vmax;
+  top:28%;left:18%;
+  opacity:.6;
+  background:radial-gradient(circle,#fff3e2,transparent 66%);
+  animation:drift3 20s ease-in-out infinite alternate;
+}
+@keyframes drift1{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(-6vmax,5vmax,0) scale(1.08);}}
+@keyframes drift2{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(5vmax,-4vmax,0) scale(1.1);}}
+@keyframes drift3{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(-4vmax,-3vmax,0) scale(1.06);}}
+
+.grain{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:.05;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+  background-size:160px 160px;
+}
+
+/* Canvas dei coriandoli: sopra tutto, non intercetta i tocchi */
+#confetti{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+/* ============================================================
+   IMPALCATURA DELLE TRE FASI
+============================================================ */
+.stage{position:relative;z-index:2;}
+
+.screen{
+  position:relative;
+  z-index:1;
+  width:100%;
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(22px,5vh,40px);
+  padding:
+    calc(env(safe-area-inset-top,0px) + clamp(26px,6vh,48px))
+    clamp(18px,5vw,28px)
+    calc(env(safe-area-inset-bottom,0px) + clamp(26px,6vh,48px));
+  animation:screenIn .85s cubic-bezier(.2,.75,.25,1) backwards;
+}
+@keyframes screenIn{
+  from{opacity:0;transform:translateY(22px);}
+  to{opacity:1;transform:none;}
+}
+.screen.is-leaving{
+  opacity:0;
+  transform:translateY(-14px);
+  transition:opacity .42s ease,transform .42s ease;
+  pointer-events:none;
+}
+
+/* Etichette piccole in maiuscoletto */
+.eyebrow{
+  margin:0;
+  font-size:clamp(.6rem,2.5vw,.7rem);
+  font-weight:600;
+  letter-spacing:.34em;
+  text-transform:uppercase;
+  color:#a47b52;
+  text-align:center;
+}
+.envelope-screen .eyebrow{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.envelope-screen .eyebrow::before,
+.envelope-screen .eyebrow::after{
+  content:"";
+  width:clamp(18px,6vw,34px);
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(170,125,75,.6));
+}
+.envelope-screen .eyebrow::after{transform:scaleX(-1);}
+
+.hint{
+  margin:0;
+  font-size:clamp(.64rem,2.7vw,.74rem);
+  font-weight:500;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:#9c7854;
+  text-align:center;
+  animation:softPulse 2.8s ease-in-out infinite;
+}
+@keyframes softPulse{
+  0%,100%{opacity:.6;}
+  50%{opacity:1;}
+}
+
+/* ============================================================
+   FASE 1 — LA BUSTA
+============================================================ */
+.envelope-screen{gap:clamp(28px,7vh,48px);}
+
+.envelope-screen .eyebrow,
+.envelope-screen .hint{
+  transition:opacity .35s ease;
+}
+.envelope-screen.is-open .eyebrow{
+  opacity:0;
+}
+.envelope-screen.is-open .hint{
+  animation:none;
+  opacity:0;
+}
+
+.envelope{
+  position:relative;
+  display:block;
+  width:min(76vw,330px);
+  aspect-ratio:1.42 / 1;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+  perspective:900px;
+  -webkit-tap-highlight-color:transparent;
+  animation:floaty 6s ease-in-out infinite;
+  touch-action:manipulation;
+}
+.envelope:focus-visible{
+  outline:2px solid rgba(184,134,63,.85);
+  outline-offset:10px;
+  border-radius:18px;
+}
+@keyframes floaty{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-9px);}
+}
+.envelope.is-open{animation-play-state:paused;}
+
+.env-base,
+.env-letter,
+.env-front,
+.env-flap,
+.seal{position:absolute;}
+
+.env-base{
+  inset:0;
+  z-index:0;
+  border-radius:12px;
+  background:linear-gradient(150deg,#fdf3e6,#edd6ba);
+  box-shadow:
+    0 28px 46px -20px rgba(118,72,32,.5),
+    inset 0 0 0 1px rgba(255,255,255,.55);
+}
+
+.env-letter{
+  left:6%;right:6%;top:6%;bottom:8%;
+  z-index:1;
+  border-radius:5px;
+  background:linear-gradient(180deg,#fffdf8,#fdf6ec);
+  box-shadow:0 2px 12px rgba(120,80,40,.14);
+  overflow:hidden;
+  transform:translateY(0) scale(.985);
+  transform-origin:bottom center;
+  transition:transform .9s cubic-bezier(.2,.8,.2,1) .12s;
+}
+.env-letter::after{
+  content:"";
+  position:absolute;
+  inset:16% 18%;
+  background:repeating-linear-gradient(to bottom,rgba(170,130,90,.3) 0 1px,transparent 1px 13px);
+  -webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.3));
+  mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.3));
+}
+
+/* Tasca frontale: il ritaglio a "V" scopre la lettera */
+.env-front{
+  inset:0;
+  z-index:2;
+  border-radius:12px;
+  overflow:hidden;
+  pointer-events:none;
+}
+.env-front::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.5),transparent 34%),
+    linear-gradient(160deg,#f7e6d0,#e3c4a1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+
+/* Lempo superiore apribile in 3D */
+.env-flap{
+  top:0;left:0;right:0;
+  height:58%;
+  z-index:3;
+  border-radius:12px 12px 0 0;
+  overflow:hidden;
+  transform-origin:top center;
+  transform:rotateX(0deg);
+  transition:transform .85s cubic-bezier(.6,0,.3,1),z-index 0s .45s;
+  will-change:transform;
+}
+.env-flap::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(175deg,#fffaf2 0%,#f6e5cf 52%,#e9d1b1 100%);
+  box-shadow:0 8px 16px rgba(120,80,40,.14);
+}
+.env-flap::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  background:rgba(140,96,52,.22);
+  filter:blur(4px);
+  transform:translateY(4px);
+  pointer-events:none;
+}
+
+/* Sigillo in cera con la lettera V */
+.seal{
+  left:50%;
+  top:54%;
+  width:19%;
+  aspect-ratio:1;
+  z-index:4;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,#f9e6b6,#d9ac5e 44%,#b1802f 78%,#8d6320);
+  box-shadow:
+    0 10px 20px -6px rgba(90,55,10,.65),
+    inset 0 2px 4px rgba(255,255,255,.65),
+    inset 0 -3px 7px rgba(90,55,10,.4);
+  transition:opacity .32s ease,transform .5s cubic-bezier(.4,0,.2,1);
+}
+.seal::before{
+  content:"";
+  position:absolute;
+  inset:12%;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.5);
+}
+.seal::after{
+  content:"";
+  position:absolute;
+  inset:-14%;
+  border-radius:50%;
+  border:1px solid rgba(180,130,60,.55);
+  animation:sealPulse 2.6s ease-out infinite;
+}
+@keyframes sealPulse{
+  0%{transform:scale(.86);opacity:.8;}
+  70%{transform:scale(1.35);opacity:0;}
+  100%{transform:scale(1.35);opacity:0;}
+}
+.seal-inner{
+  position:relative;
+  z-index:1;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(15px,4.6vw,22px);
+  color:#5b3a10;
+  transform:translateY(1px);
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+}
+
+/* Sequenza di apertura */
+.envelope.is-open .env-flap{
+  transform:rotateX(180deg);
+  z-index:0;
+}
+.envelope.is-open .env-letter{
+  transform:translateY(-30%) scale(1);
+}
+.envelope.is-open .seal{
+  opacity:0;
+  transform:translate(-50%,-50%) scale(.45) rotate(-18deg);
+}
+.envelope.is-open .seal::after{animation:none;opacity:0;}
+
+/* ============================================================
+   FASE 2 — LA LETTERA
+============================================================ */
+.card{
+  position:relative;
+  width:100%;
+  max-width:430px;
+  padding:clamp(26px,7vw,42px) clamp(20px,6vw,36px);
+  border-radius:clamp(24px,7vw,32px);
+  background:linear-gradient(165deg,rgba(255,253,249,.95),rgba(255,246,237,.9));
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:
+    0 34px 70px -32px rgba(116,70,32,.5),
+    0 1px 0 rgba(255,255,255,.95) inset,
+    0 -24px 48px -36px rgba(196,144,84,.55) inset;
+  -webkit-backdrop-filter:blur(18px) saturate(1.15);
+  backdrop-filter:blur(18px) saturate(1.15);
+  text-align:center;
+  overflow:hidden;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  top:-52%;
+  left:50%;
+  width:150%;
+  aspect-ratio:1;
+  transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 50%,rgba(255,224,178,.55),rgba(255,224,178,0) 62%);
+  pointer-events:none;
+}
+.card > *{position:relative;}
+
+.ornament{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin:0 0 clamp(14px,3.5vw,20px);
+}
+.ornament::before,
+.ornament::after{
+  content:"";
+  width:clamp(26px,8vw,42px);
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(184,134,63,.7));
+}
+.ornament::after{transform:scaleX(-1);}
+.ornament span{
+  display:block;
+  width:7px;
+  height:7px;
+  border:1px solid rgba(184,134,63,.9);
+  transform:rotate(45deg);
+}
+
+.title{
+  margin:0;
+  font-family:var(--serif);
+  font-weight:500;
+  font-size:clamp(2rem,9.6vw,3rem);
+  line-height:1.07;
+  letter-spacing:-.015em;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.title em{
+  font-style:italic;
+  font-weight:600;
+  background:linear-gradient(100deg,#b47a2c 0%,#e2b76c 42%,#a96f24 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+  padding-right:.03em;
+}
+.title .bang{color:#b47a2c;font-weight:500;}
+.title:focus-visible{outline:none;}
+
+.message{
+  margin:clamp(16px,4.5vw,24px) 0 0;
+  font-size:clamp(.94rem,3.8vw,1.03rem);
+  font-weight:400;
+  line-height:1.82;
+  letter-spacing:.002em;
+  color:var(--ink-soft);
+  text-wrap:pretty;
+}
+.message p{margin:0 0 1em;}
+.message p:last-child{margin-bottom:0;}
+
+.signature{
+  margin:clamp(20px,5vw,28px) 0 clamp(20px,5vw,26px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:clamp(.98rem,4vw,1.1rem);
+  color:#8a6544;
+}
+.signature svg{
+  width:16px;
+  height:16px;
+  color:#c08a52;
+  opacity:.9;
+}
+
+/* ============================================================
+   RIFINITURE RESPONSIVE
+============================================================ */
+@media (orientation:landscape) and (max-height:560px){
+  .screen{
+    min-height:auto;
+    padding-top:28px;
+    padding-bottom:28px;
+    gap:22px;
+  }
+  .envelope{width:min(46vw,250px);}
+  .card{max-width:520px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- Sfondo decorativo -->
+<div class="backdrop" aria-hidden="true">
+  <span class="blob blob--gold"></span>
+  <span class="blob blob--rose"></span>
+  <span class="blob blob--cream"></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Canvas dei coriandoli -->
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<main class="stage">
+
+  <!-- ==========================================================
+       FASE 1 — LA BUSTA
+  =========================================================== -->
+  <section class="screen envelope-screen" id="screenEnvelope" aria-label="La busta">
+    <p class="eyebrow">Un pensiero per te</p>
+
+    <button class="envelope" id="envelopeBtn" type="button" aria-label="Tocca per aprire la busta">
+      <span class="env-base" aria-hidden="true"></span>
+      <span class="env-letter" aria-hidden="true"></span>
+      <span class="env-front" aria-hidden="true"></span>
+      <span class="env-flap" aria-hidden="true"></span>
+      <span class="seal" aria-hidden="true"><span class="seal-inner">V</span></span>
+    </button>
+
+    <p class="hint">Tocca per aprire</p>
+  </section>
+
+  <!-- ==========================================================
+       FASE 2 — GLI AUGURI
+  =========================================================== -->
+  <section class="screen" id="screenLetter" hidden aria-label="Gli auguri">
+    <article class="card">
+      <div class="ornament" aria-hidden="true"><span></span></div>
+      <p class="eyebrow">Oggi è il tuo giorno</p>
+
+      <!-- ✏️ Titolo: modifica qui il nome se serve -->
+      <h1 class="title" id="letterTitle" tabindex="-1">Buon Compleanno<br><em>Valeria</em><span class="bang">!</span></h1>
+
+      <!-- ✏️ Messaggio di auguri: modifica i paragrafi qui sotto -->
+      <div class="message">
+        <p>Oggi il calendario segna il tuo giorno e il mondo sembra un posto un po&rsquo; più luminoso. Grazie per la risata che arriva prima delle parole e per la gentilezza che non fa rumore.</p>
+        <p>Che questo nuovo anno ti regali strade da scoprire, mattine lente e persone che ti scelgono. E tutti quei piccoli istanti che, messi insieme, fanno una vita bellissima.</p>
+        <p>Buon compleanno, davvero.</p>
+      </div>
+
+      <p class="signature">
+        Con tutto il nostro affetto, Aurora e Alessio
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 20.5s-7.5-4.7-7.5-10A4.5 4.5 0 0 1 12 7.4a4.5 4.5 0 0 1 7.5 3.1c0 5.3-7.5 10-7.5 10Z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </p>
+    </article>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ----------------------------------------------------------
+     Riferimenti DOM
+  ---------------------------------------------------------- */
+  const screenEnvelope = document.getElementById("screenEnvelope");
+  const screenLetter = document.getElementById("screenLetter");
+  const screenGift = document.getElementById("screenGift");
+  const envelope = document.getElementById("envelopeBtn");
+  const giftBtn = document.getElementById("giftBtn");
+  const letterTitle = document.getElementById("letterTitle");
+  const giftTitle = document.getElementById("giftTitle");
+  const confettiCanvas = document.getElementById("confetti");
+
+  if (confettiCanvas) {
+    confettiCanvas.style.pointerEvents = "none";
+  }
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function vibrate(ms) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch (_) {}
+    }
+  }
+
+  /* ==========================================================
+     CORIANDOLI — particelle disegnate su canvas
+  ========================================================== */
+  const ctx = confettiCanvas.getContext("2d");
+  const COLORS = [
+    "#c9a05a", "#e8c684", "#f5e3bd", "#e8b1a6",
+    "#d98a72", "#fff7ea", "#a9754c", "#f2cf9a"
+  ];
+
+  const particles = [];
+  let W = 0;
+  let H = 0;
+  let dpr = 1;
+  let raf = 0;
+  let lastTime = 0;
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    confettiCanvas.width = Math.round(W * dpr);
+    confettiCanvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("orientationchange", resizeCanvas);
+
+  // Lancia un getto di coriandoli dal punto (x, y)
+  function burst(x, y, count, opts) {
+    const options = opts || {};
+    const angle = options.angle !== undefined ? options.angle : -Math.PI / 2;
+    const spread = options.spread !== undefined ? options.spread : Math.PI * 2;
+    const power = options.power !== undefined ? options.power : 12;
+    const total = reduceMotion ? Math.round(count * 0.35) : count;
+
+    for (let i = 0; i < total; i++) {
+      if (particles.length > 550) break;
+
+      const a = angle + (Math.random() - 0.5) * spread;
+      const speed = power * (0.35 + Math.random() * 0.95);
+      const pick = Math.random();
+
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed,
+        gravity: 0.16 + Math.random() * 0.14,
+        drag: 0.985 + Math.random() * 0.01,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.32,
+        size: 5 + Math.random() * 6,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        shape: pick < 0.42 ? "rect" : pick < 0.72 ? "circle" : "ribbon",
+        wob: Math.random() * Math.PI * 2,
+        wobSpeed: 0.04 + Math.random() * 0.06,
+        alpha: 1,
+        life: 0
+      });
+    }
+
+    if (!raf) {
+      lastTime = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(time) {
+    const dt = lastTime ? Math.min(2.5, (time - lastTime) / 16.667) : 1;
+    lastTime = time;
+
+    ctx.clearRect(0, 0, W, H);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+
+      p.life += dt;
+      p.vx *= Math.pow(p.drag, dt);
+      p.vy = p.vy * Math.pow(p.drag, dt) + p.gravity * dt;
+      p.wob += p.wobSpeed * dt;
+      p.x += (p.vx + Math.sin(p.wob) * 0.55) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+
+      if (p.life > 110) p.alpha -= 0.035 * dt;
+
+      if (p.alpha <= 0 || p.y > H + 70 || p.x < -90 || p.x > W + 90) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+
+      if (p.shape === "circle") {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === "ribbon") {
+        ctx.fillRect(-p.size * 1.15, -p.size * 0.22, p.size * 2.3, p.size * 0.44);
+      } else {
+        ctx.fillRect(-p.size * 0.5, -p.size * 0.32, p.size, p.size * 0.64);
+      }
+
+      ctx.restore();
+    }
+
+    if (particles.length) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      raf = 0;
+      ctx.clearRect(0, 0, W, H);
+    }
+  }
+
+  /* ==========================================================
+     APERTURA DELLA BUSTA
+  ========================================================== */
+  let phase = 1;
+
+  function goTo(from, to, onShown) {
+    from.classList.add("is-leaving");
+
+    window.setTimeout(() => {
+      from.hidden = true;
+      from.classList.remove("is-leaving");
+      to.hidden = false;
+      window.scrollTo(0, 0);
+      if (onShown) onShown();
+    }, 420);
+  }
+
+  /* --- Fase 1: apertura della busta --- */
+  if (envelope) {
+    envelope.addEventListener("click", () => {
+      if (phase !== 1) return;
+      phase = 2;
+
+      envelope.classList.add("is-open");
+      if (screenEnvelope) screenEnvelope.classList.add("is-open");
+      vibrate(20);
+
+      const r = envelope.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height * 0.45, 60, { power: 12 });
+      burst(W * 0.5, H * 0.72, 34, {
+        angle: -Math.PI / 2,
+        spread: 1.7,
+        power: 16
+      });
+
+      window.setTimeout(() => {
+        if (screenEnvelope && screenLetter) {
+          goTo(screenEnvelope, screenLetter, () => {
+            if (letterTitle) letterTitle.focus({ preventScroll: true });
+            burst(W * 0.5, H * 0.32, 24, { power: 8 });
+          });
+        }
+      }, 950);
+    });
+  }
+
+  /* --- Fase 2: svelamento del regalo (se presente nell'HTML) --- */
+  if (giftBtn && screenGift) {
+    giftBtn.addEventListener("click", () => {
+      if (phase !== 2) return;
+      phase = 3;
+      vibrate(25);
+
+      goTo(screenLetter, screenGift, () => {
+        screenGift.classList.add("is-revealed");
+        if (giftTitle) giftTitle.focus({ preventScroll: true });
+
+        burst(-26, H * 0.94, 34, {
+          angle: -Math.PI / 2 + 0.5,
+          spread: 0.38,
+          power: 16
+        });
+        burst(W + 26, H * 0.94, 34, {
+          angle: -Math.PI / 2 - 0.5,
+          spread: 0.38,
+          power: 16
+        });
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
